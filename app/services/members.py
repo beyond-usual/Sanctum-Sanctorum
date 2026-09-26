@@ -3,11 +3,11 @@ from datetime import datetime
 from typing import List
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Loan, Member, MemberTier, Order, OrderStatus
-from app.schemas import MemberCreate, MemberStats
+from app.schemas import MemberCreate, MemberPage, MemberStats
 
 # Tiers from lowest to highest; a member's rank is their index in this list.
 TIER_ORDER: List[str] = [
@@ -96,3 +96,11 @@ def get_member_stats(db: Session, member_id: int, now: datetime) -> MemberStats:
         overdue_loans=len(overdue),
         late_fees_cents=late_fees,
     )
+
+
+def list_members(db: Session, limit: int = 20, offset: int = 0) -> MemberPage:
+    """Paginated list of all members, ordered by id ascending."""
+    query = select(Member).order_by(Member.id)
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    members = db.scalars(query.offset(offset).limit(limit)).all()
+    return MemberPage(items=members, total=total, limit=limit, offset=offset)

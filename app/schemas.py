@@ -134,6 +134,13 @@ class MemberStats(BaseModel):
     overdue_loans: int
     late_fees_cents: int
 
+class MemberPage(BaseModel):
+    items: List[MemberOut]
+    total: int
+    limit: int
+    offset: int
+
+
 
 # --- Orders -----------------------------------------------------------------------------
 
@@ -208,3 +215,5 @@ class TopBook(BaseModel):
     book_id: int
     title: str
     copies_sold: int
+
+
